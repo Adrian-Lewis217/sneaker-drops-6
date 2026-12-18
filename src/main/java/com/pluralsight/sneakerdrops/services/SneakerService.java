@@ -4,7 +4,9 @@ import com.pluralsight.sneakerdrops.models.Sneaker;
 import com.pluralsight.sneakerdrops.repository.SneakerRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 // Holds the work on sneakers, so the controller only deals with requests and answers.
 // The sneakers come from MySQL, through the repository Spring hands over.
@@ -65,11 +67,17 @@ public class SneakerService {
         return true;
     }
 
-    public List<Sneaker> search(String brand){
+    public List<Sneaker> search(String brand, BigDecimal minPrice,BigDecimal maxPrice,boolean limited){
+        List<Sneaker> sneakers = sneakerRepository.findAll();
+
         if (brand == null){
             return sneakerRepository.findAll();
         }
 
-        return sneakerRepository.findByBrand(brand);
+        return sneakers.stream()
+                .filter(sneaker -> minPrice == null || sneaker.getPrice().compareTo(minPrice) >= 0)
+                .filter(sneaker -> maxPrice == null || sneaker.getPrice().compareTo(maxPrice) <= 0)
+                .filter(sneaker -> limited == null || sneaker.isLimitedEdition() == limited)
+                .collect(Collectors.toList());
     }
 }

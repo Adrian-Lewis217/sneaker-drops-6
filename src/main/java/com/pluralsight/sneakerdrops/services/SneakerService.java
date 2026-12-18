@@ -67,7 +67,7 @@ public class SneakerService {
         return true;
     }
 
-    public List<Sneaker> search(String brand, BigDecimal minPrice,BigDecimal maxPrice,boolean limited){
+    public List<Sneaker> search(String brand, BigDecimal minPrice,BigDecimal maxPrice,Boolean limited){
         List<Sneaker> sneakers = sneakerRepository.findAll();
 
         if (brand == null){
